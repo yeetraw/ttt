@@ -1,0 +1,6 @@
+.env
+__pycache__/
+outputs/*
+!outputs/.gitkeep
+.pytest_cache/
+*.zip

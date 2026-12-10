@@ -1,0 +1,15 @@
+[project]
+name = "youtube-automation-agent"
+version = "1.1.0"
+requires-python = ">=3.10"
+dependencies = ["anthropic>=2.7.0", "pydantic>=2.7", "python-dotenv>=1.0"]
+
+[project.scripts]
+yt-agent = "youtube_orchestrator:main"
+
+[tool.setuptools]
+packages = ["yt_agents", "integrations"]
+py-modules = ["youtube_orchestrator"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
