@@ -24,10 +24,27 @@ topic ──► Quill ──► Reel ──► Beacon ──► production pack
   - **Mock** (`--mock`): offline, deterministic, no API calls.
 - **YouTube Data API v3** (`integrations/youtube_api.py`): if `YOUTUBE_API_KEY` is set, Quill gets the top competitor videos and tags in its brief. Every run also writes the `videos.insert` request body.
 
+## Keep your API keys private
+
+Your API keys (Claude, Gemini, YouTube) work like passwords. Anyone who has one can use your account and your quota, and with a paid key they can run up your bill.
+
+- **Never share a key.** Don't paste it into chat (including AI chats), email, Discord, screenshots, videos or issues.
+- **Never put a key in the code.** Keys go only in your local `.env` file. The code reads them from there.
+- **Never commit `.env`.** It is already listed in `.gitignore`, so git skips it. Don't remove that line, and don't use `git add -f .env`.
+- **Only `.env.example` goes in git**, and it must hold placeholders only, never real keys.
+- **Check before you push.** Run `python scripts/check_secrets.py`. It fails if it finds anything that looks like a real key in the files git would commit. The test suite runs it too.
+- **If a key leaks, revoke it right away** and create a new one:
+  - Claude: https://console.anthropic.com/settings/keys
+  - Gemini: https://aistudio.google.com/app/apikey
+  - YouTube: https://console.cloud.google.com/apis/credentials
+
+  Deleting the commit is not enough, because the key stays in git history and copies.
+- **In Claude cloud sessions,** save keys through the secure form or the environment settings, not in chat.
+
 ## Setup
 ```bash
 pip install -r requirements.txt
-cp .env.example .env   # set ANTHROPIC_API_KEY or GEMINI_API_KEY; YOUTUBE_API_KEY is optional
+cp .env.example .env   # put your keys in .env only; it is never committed
 ```
 Free Gemini key: https://aistudio.google.com/app/apikey
 

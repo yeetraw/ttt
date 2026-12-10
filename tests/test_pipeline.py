@@ -349,3 +349,36 @@ def test_provider_selection(settings, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "x")
     assert isinstance(make_backend(replace(settings, provider="gemini")), GeminiBackend)
     assert isinstance(make_backend(replace(settings, provider="mock")), MockBackend)
+
+
+# ---------------------------------------------------------------- secrets ---
+
+import importlib.util  # noqa: E402
+import subprocess  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_checker():
+    spec = importlib.util.spec_from_file_location("check_secrets", _ROOT / "scripts" / "check_secrets.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_no_api_keys_in_repo():
+    assert _load_checker().scan() == []
+
+
+def test_env_file_is_git_ignored():
+    assert ".env" in (_ROOT / ".gitignore").read_text().splitlines()
+
+
+def test_checker_detects_keys():
+    mod = _load_checker()
+    fake = "sk-ant-" + "a" * 30
+    assert mod.PATTERNS["Anthropic API key"].search(fake)
+    assert mod.PATTERNS["Google / Gemini / YouTube API key"].search("AIza" + "B" * 35)
+    assert mod.PATTERNS["Key assigned in .env style"].search("GEMINI_API_KEY=" + "x" * 20)
+    assert not mod.PATTERNS["Key assigned in .env style"].search("ANTHROPIC_API_KEY=sk-ant-...")
